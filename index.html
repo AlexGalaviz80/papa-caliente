@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Papa Caliente</title>
+<meta name="claude:search" content="Juego de fiesta tipo papa caliente para el celular: los jugadores contestan una pregunta o categoría y pasan el teléfono mientras suena un tic tac cada vez más rápido. Cuando el objeto explota, quien tiene el celular pierde. Incluye modos Basta y Pregunta nueva, eliminación directa o con dos vidas, cartas sorpresa y podio final, con colores de fuego sobre fondo morado oscuro.">
+<meta name="theme-color" content="#1d0b2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Papa Caliente">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d0b2b;--bg2:#2b1140;--bg3:#3a1956;--ink:#fff4e8;--mut:#cdb6de;--fire:#ff5a1f;--hot:#ff2e63;--sun:#ffd60a;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{line-height:1.05;margin:0}
+.scr{display:none;min-height:100vh;min-height:100dvh}
+.scr.on{display:flex;flex-direction:column}
+.big{display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;min-height:64px;border-radius:20px;font-weight:800;font-size:24px;background:linear-gradient(180deg,#ff7a2f,var(--fire));color:#fff;box-shadow:0 6px 0 #a8300a,0 10px 24px rgba(255,90,31,.35);transition:transform .08s}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #a8300a}
+.big:disabled{filter:grayscale(.7) brightness(.7)}
+.ghost{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--line);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ CONFIGURACIÓN ============ -->
+<style>
+#setup{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+.hero{display:flex;align-items:center;gap:14px;padding:18px 4px 10px}
+.hero .potato{font-size:64px;line-height:1;position:relative;animation:bob 2.4s ease-in-out infinite}
+.hero .potato::after{content:"";position:absolute;right:2px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px 4px #ff9d2f;animation:spark .35s infinite alternate}
+.hero h1{font-size:46px;font-weight:800;color:var(--ink)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes spark{to{transform:scale(.55);opacity:.6}}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.box h2{font-size:21px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.box h2 small{font-size:15px;color:var(--mut);font-weight:600}
+.add{display:flex;gap:8px}
+.add input{flex:1;font:inherit;font-size:17px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.add button{min-width:56px;border-radius:14px;background:var(--fire);font-size:28px;font-weight:800;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border-radius:999px;padding:4px 6px 4px 14px;font-weight:700}
+.chip button{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);font-size:18px;line-height:1}
+.hint{color:var(--mut);font-size:15px;margin:8px 0 0}
+.err{color:#ff8fa8;font-weight:700;font-size:15px;min-height:1.2em;margin:6px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);min-height:52px}
+.opts.three .opt{text-align:center;font-weight:800}
+.opt b{display:block;font-size:19px;font-weight:800}
+.opt span{display:block;color:var(--mut);font-size:14px;line-height:1.3;margin-top:2px}
+.opt.on{border-color:var(--fire);background:linear-gradient(180deg,rgba(255,90,31,.22),rgba(255,46,99,.12))}
+.tg{display:flex;gap:14px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.tg+.tg{border-top:1px solid var(--line)}
+.tg input{appearance:none;flex:none;width:56px;height:32px;border-radius:999px;background:var(--bg3);position:relative;margin:2px 0 0;cursor:pointer;transition:background .2s}
+.tg input::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tg input:checked{background:var(--fire)}
+.tg input:checked::after{transform:translateX(24px)}
+.tg b{display:block;font-size:18px}
+.tg span{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.quick button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:15px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cat{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);min-height:52px;font-weight:700;font-size:15px;line-height:1.2;position:relative}
+.cat i{font-style:normal;font-size:22px}
+.cat{opacity:.75}.cat .ck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:16px;font-weight:800;margin-left:auto}
+.cat.on{opacity:1;border-color:var(--sun);background:rgba(255,214,10,.14)}.cat.on .ck{background:var(--sun);border-color:var(--sun);color:#1d0b2b}
+.cat .del{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);flex:none}
+.imp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.imp label{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;background:var(--bg3);font-weight:700;cursor:pointer}
+.imp input{display:none}
+details{margin-top:10px;color:var(--mut);font-size:15px}
+details summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:36px;display:flex;align-items:center}
+details pre{background:var(--bg);border-radius:12px;padding:12px;white-space:pre-wrap;color:var(--ink);font-size:14px;overflow-x:auto}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(29,11,43,0),var(--bg) 35%)}
+.go>div{max-width:640px;margin:0 auto}
+#endBtn{display:none;width:100%;margin-top:10px;background:var(--bg)}
+#setup.mid #boxPlayers,#setup.mid #boxElim{display:none}#setup.mid #endBtn{display:block}#setup.mid{padding-bottom:180px}
+@media(max-width:420px){.cats{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:38px}}
+</style>
+<section class="scr on" id="setup">
+  <div class="hero"><div class="potato" aria-hidden="true">🥔</div><h1>Papa Caliente</h1></div>
+
+  <div class="box" id="boxPlayers">
+    <h2>Jugadores <small id="pcount">0 / 20</small></h2>
+    <form class="add" id="addForm">
+      <input id="pname" maxlength="18" placeholder="Nombre del jugador" autocomplete="off" aria-label="Nombre del jugador">
+      <button type="submit" aria-label="Agregar jugador">+</button>
+    </form>
+    <div class="chips" id="plist"></div>
+    <p class="err" id="perr"></p>
+  </div>
+
+  <div class="box">
+    <h2>Modo de juego</h2>
+    <div class="opts">
+      <button class="opt" data-k="mode" data-v="basta"><b>🎯 Basta</b><span>Una categoría toda la ronda. Nadie puede repetir respuesta.</span></button>
+      <button class="opt" data-k="mode" data-v="nueva"><b>🔀 Pregunta nueva</b><span>Cada vez que pasas el celular sale otra pregunta.</span></button>
+    </div>
+  </div>
+
+  <div class="box" id="boxElim">
+    <h2>Eliminación</h2>
+    <div class="opts">
+      <button class="opt" data-k="elim" data-v="directa"><b>💥 Directa</b><span>Te explota una vez y quedas fuera.</span></button>
+      <button class="opt" data-k="elim" data-v="vidas"><b>❤️❤️ Dos vidas</b><span>A la segunda explosión quedas fuera.</span></button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Dificultad de las preguntas</h2>
+    <div class="opts three">
+      <button class="opt" data-k="dif" data-v="1">Fácil</button>
+      <button class="opt" data-k="dif" data-v="2">Normal</button>
+      <button class="opt" data-k="dif" data-v="3">Difícil</button>
+    </div>
+    <h2 style="margin-top:16px">Duración de la mecha</h2>
+    <div class="opts three">
+      <button class="opt" data-k="fuse" data-v="corta">Corta</button>
+      <button class="opt" data-k="fuse" data-v="media">Media</button>
+      <button class="opt" data-k="fuse" data-v="larga">Larga</button>
+    </div>
+    <p class="hint">La mecha nunca se ve. Cambia en cada ronda y siempre deja pasar el celular varias veces.</p>
+  </div>
+
+  <div class="box">
+    <h2>Extras</h2>
+    <label class="tg"><input type="checkbox" id="letras"><div><b>🔤 Restricción de letra</b><span>Algunas preguntas piden que la respuesta empiece con una letra. Nunca sale K, W, X, Y ni Ñ.</span></div></label>
+    <label class="tg"><input type="checkbox" id="cartas"><div><b>🃏 Modo avanzado: cartas sorpresa</b><span>De vez en cuando la pantalla se pone amarilla con una carta: Reversa, Salta, Doble o Tú eliges.</span></div></label>
+  </div>
+
+  <div class="box">
+    <h2>Categorías <small id="ccount"></small></h2>
+    <div class="cats" id="clist"></div>
+    <div class="imp">
+      <button class="ghost" id="editOpen" type="button">📝 Ver y editar preguntas</button>
+      <label for="file">📥 Importar preguntas</label>
+      <input type="file" id="file" accept=".txt,.csv,text/plain">
+    </div>
+    <p class="hint" id="impmsg"></p>
+    <details>
+      <summary>¿Cómo debe ser el archivo?</summary>
+      <p>Un archivo de texto (.txt). Cada línea que empieza con <b>#</b> es el nombre de una categoría; las líneas de abajo son sus preguntas. Si una pregunta no debe llevar letra, ponle <b>!</b> al inicio.</p>
+      <pre id="tpl"># Mi iglesia
+Un canto que cantamos los domingos
+Algo que hay en el templo
+!Un hermano de la congregación
+
+# Mi trabajo
+Algo que hay en el almacén
+Un cliente importante</pre>
+      <button class="ghost" id="copyTpl" type="button">Copiar ejemplo</button>
+    </details>
+  </div>
+
+  <div class="go"><div>
+    <p class="err" id="gerr"></p>
+    <button class="big" id="startBtn">¡A jugar! 🔥</button>
+    <button class="ghost" id="endBtn">Terminar el juego</button>
+  </div></div>
+</section>
+
+<!-- ============ LISTOS ============ -->
+<style>
+#ready{align-items:center;justify-content:center;text-align:center;padding:24px 20px;gap:10px;background:radial-gradient(circle at 50% 35%,var(--bg3),var(--bg) 70%)}
+#ready .rn{font-size:20px;font-weight:700;color:var(--mut)}
+#ready .who{font-size:18px;color:var(--mut);margin-top:12px}
+#ready .name{font-size:clamp(40px,12vw,72px);font-weight:800;line-height:1;color:var(--sun);word-break:break-word}
+#ready .obj{font-size:100px;line-height:1;margin:10px 0 2px;padding:42px;background:radial-gradient(circle,#fff6d6 0,#ffd60a 30%,rgba(255,90,31,.55) 52%,transparent 70%);border-radius:50%;animation:bob 2s ease-in-out infinite}
+#ready .objn{font-size:19px}
+#ready .left{color:var(--mut);font-size:16px}
+#ready .big{max-width:420px;margin-top:18px}
+#ready .fine{color:var(--mut);font-size:14px;max-width:340px}
+</style>
+<section class="scr" id="ready">
+  <div class="rn" id="rRound"></div>
+  <div class="obj" id="rObj" aria-hidden="true"></div>
+  <div class="who">Empieza</div>
+  <div class="name" id="rName"></div>
+  <div class="left" id="rLeft"></div>
+  <button class="big" id="lightBtn">¡Encender la mecha! 🧨</button>
+  <p class="fine">Nadie sabe cuándo explota. Escuchen el tic tac…</p>
+  <button class="ghost" id="rCfg">⚙️ Cambiar modo</button>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<style>
+#play{--heat:0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,rgba(255,46,99,calc(var(--heat)*.55)),transparent 65%),var(--bg);transition:background-color .2s}
+#play .bar{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-weight:700}
+#play .pause{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.08);font-size:20px}
+#play .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;max-width:640px;width:100%;margin:0 auto}
+#spr{font-size:88px;line-height:1;padding:38px;background:radial-gradient(circle,#fff6d6 0,#ffd60a 30%,rgba(255,90,31,.55) 52%,transparent 70%);border-radius:50%;filter:drop-shadow(0 0 calc(var(--heat)*28px) #ff5a1f);will-change:transform}
+.card{display:none;width:100%;border-radius:22px;padding:16px;background:#1d0b2b;color:var(--sun)}
+.card .ci{font-size:56px;line-height:1}
+.card h3{font-size:36px;font-weight:800;margin-top:4px}
+.card p{margin:4px 0 0;font-size:19px;color:#fff;line-height:1.3}
+.pbox{width:100%;border-radius:24px;padding:20px 18px;background:var(--bg2);border:2px solid var(--line)}
+.pbox .lab{font-size:15px;color:var(--mut);font-weight:700}
+.pbox .pt{font-size:clamp(28px,7.5vw,44px);font-weight:800;line-height:1.1;margin-top:6px}
+.pbox .pt.in{animation:pop .35s ease-out}
+.letter{display:none;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-weight:700;font-size:18px}
+.letter b{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--sun);color:#1d0b2b;font-size:42px;font-weight:800}
+@keyframes pop{from{transform:scale(.85);opacity:.2}}
+#passBtn{position:relative;overflow:hidden;min-height:92px;font-size:34px;max-width:640px;margin:0 auto}
+#passBtn::after{content:"";position:absolute;left:0;bottom:0;height:6px;width:0;background:rgba(255,255,255,.85)}
+#passBtn.cool{filter:brightness(.75)}
+#passBtn.cool::after{width:100%;transition:width var(--cd,900ms) linear}
+#play.special{background:var(--sun);color:#1d0b2b}
+#play.special .bar{color:#5a3d00}
+#play.special .pause{background:rgba(0,0,0,.1)}
+#play.special .card{display:block;animation:pop .35s ease-out}
+#play.special .pbox{background:#fff;border-color:#1d0b2b;color:#1d0b2b}
+#play.special .pbox .lab{color:#6b5a00}
+#play.special .letter b{background:#1d0b2b;color:var(--sun)}
+#play.special #spr{display:none}
+</style>
+<section class="scr" id="play">
+  <div class="bar"><span id="pInfo"></span><button class="pause" id="pauseBtn" aria-label="Pausa">⏸</button></div>
+  <div class="stage">
+    <div id="spr" aria-hidden="true">🥔</div>
+    <div class="card" id="card"><div class="ci" id="cI"></div><h3 id="cT"></h3><p id="cD"></p></div>
+    <div class="pbox">
+      <div class="lab" id="pLab"></div>
+      <div class="pt" id="pText"></div>
+      <div class="letter" id="pLetter">Empieza con la letra <b id="pL"></b></div>
+    </div>
+  </div>
+  <button class="big" id="passBtn">PASAR ➜</button>
+</section>
+
+<!-- ============ EXPLOSIÓN ============ -->
+<style>
+#boom{align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(circle,#ff7a2f,var(--hot) 45%,#5a0a2a 85%);position:relative;overflow:hidden}
+#boom .be{font-size:150px;line-height:1;animation:blast .5s ease-out}
+#boom h2{font-size:clamp(40px,12vw,68px);font-weight:800;line-height:1;margin-top:10px;text-shadow:0 4px 0 rgba(0,0,0,.25)}
+#boom p{font-size:20px;margin:16px 0 0;opacity:.9}
+@keyframes blast{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.3) rotate(8deg)}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-12px,6px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,-4px)}80%{transform:translate(6px,8px)}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50}
+#flash.go{animation:flash .6s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+#parts{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.pt-f{position:absolute;left:50%;top:45%;font-size:34px;animation:fly 1.3s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall var(--d) linear forwards}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
+</style>
+<section class="scr" id="boom">
+  <div class="be" id="bE"></div>
+  <h2 id="bT"></h2>
+</section>
+
+<!-- ============ ¿QUIÉN PERDIÓ? ============ -->
+<style>
+#pick{padding:20px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%}
+#pick h2,#result h2{font-size:34px;font-weight:800;text-align:center;margin:8px 0 16px}
+#pick .sub{text-align:center;color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:1;align-content:start}
+.pl{min-height:64px;border-radius:18px;background:var(--bg2);border:2px solid var(--line);font-weight:800;font-size:20px;padding:8px 10px;line-height:1.1;word-break:break-word}
+.pl small{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.pl.on{border-color:var(--hot);background:rgba(255,46,99,.25)}
+#pick .big{margin-top:16px}
+</style>
+<section class="scr" id="pick">
+  <h2>¿Quién perdió?</h2>
+  <div class="grid" id="pgrid"></div>
+  <button class="big" id="confirmBtn" disabled>Confirmar</button>
+</section>
+
+<!-- ============ RESULTADO ============ -->
+<style>
+#result{padding:24px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%;text-align:center}
+#result .re{font-size:90px;line-height:1;margin-top:10px}
+#result .rmsg{font-size:20px;color:var(--mut);margin:4px 0 18px}
+.stand{display:flex;flex-direction:column;gap:6px;text-align:left;flex:1}
+.stand div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--bg2);font-weight:700;font-size:18px}
+.stand div.out{opacity:.4;text-decoration:line-through;background:transparent}
+#result .big{margin-top:18px}
+</style>
+<section class="scr" id="result">
+  <div class="re" id="resE"></div>
+  <h2 id="resT"></h2>
+  <p class="rmsg" id="resM"></p>
+  <div class="stand" id="stand"></div>
+  <button class="big" id="nextBtn">Siguiente ronda ➜</button>
+  <button class="ghost" id="resCfg" style="margin-top:12px">⚙️ Cambiar modo</button>
+</section>
+
+<!-- ============ GANADOR ============ -->
+<style>
+#final{align-items:center;justify-content:center;text-align:center;padding:24px 16px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#5b2a84,var(--bg) 70%);overflow:hidden}
+#final .trophy{font-size:110px;line-height:1;animation:bob 2s ease-in-out infinite}
+#final .wl{font-size:20px;color:var(--mut);margin-top:6px}
+#final .wn{font-size:clamp(44px,13vw,80px);font-weight:800;color:var(--sun);line-height:1;word-break:break-word}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;max-width:440px;margin:24px 0}
+.podium div{flex:1;border-radius:16px 16px 0 0;padding:10px 6px;font-weight:800;line-height:1.1;word-break:break-word;display:flex;flex-direction:column;justify-content:flex-start;gap:4px}
+.podium .p1{height:150px;background:var(--sun);color:#1d0b2b}
+.podium .p2{height:110px;background:#d9d2e6;color:#1d0b2b}
+.podium .p3{height:80px;background:#e0894f;color:#1d0b2b}
+.podium span{font-size:26px}
+.fbtns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
+</style>
+<section class="scr" id="final">
+  <div class="trophy" aria-hidden="true">🏆</div>
+  <div class="wl">¡Ganador!</div>
+  <div class="wn" id="fName"></div>
+  <div class="podium" id="podium"></div>
+  <div class="fbtns">
+    <button class="big" id="againBtn">Revancha 🔁</button>
+    <button class="ghost" id="menuBtn">Menú principal</button>
+  </div>
+</section>
+
+<!-- ============ EDITOR DE PREGUNTAS ============ -->
+<style>
+#edit{max-width:640px;margin:0 auto;width:100%;padding:0 16px 40px}
+#edit .eh{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+#edit .er{display:flex;gap:10px;align-items:center}
+#edit .er h2{font-size:26px;font-weight:800;flex:1}
+#edit select,#edit input[type=text],#edit textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg2);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:8px 12px;width:100%}
+#edit textarea{resize:vertical;min-height:70px}
+#edit .stat{color:var(--mut);font-size:15px}
+#edit .acts{display:flex;flex-wrap:wrap;gap:8px}
+#edit .acts .ghost{min-height:42px;font-size:15px;padding:0 14px}
+.qrow{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.qrow .lv{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#1d0b2b;margin-top:2px}
+.lv1{background:#7ae582}.lv2{background:var(--sun)}.lv3{background:#ff8a5c}.lv0{background:#cdb6de}
+.qrow .qt{flex:1;font-size:17px;line-height:1.3}
+.qrow .qt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.qrow .qb{display:flex;gap:6px;flex:none}
+.qrow .qb button{width:44px;height:44px;border-radius:12px;background:var(--bg2);font-size:18px}
+.qrow.off .qt{opacity:.4;text-decoration:line-through}
+.qrow.off .lv{opacity:.4}
+.qform{display:flex;flex-direction:column;gap:8px;flex:1}
+.qform .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qform .row2 select{width:auto;flex:1}
+.qform label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.qform label input{width:22px;height:22px}
+.qform .sv{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:#fff;font-weight:800}
+.addq{background:var(--bg2);border-radius:18px;padding:12px;margin-top:14px}
+.addq h3{font-size:18px;margin-bottom:8px}
+#copyDlg{position:fixed;inset:0;background:rgba(10,3,16,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+#copyDlg.on{display:flex}
+#copyDlg>div{background:var(--bg2);border-radius:24px;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px}
+#copyDlg textarea{font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:240px;width:100%}
+</style>
+<section class="scr" id="edit">
+  <div class="eh">
+    <div class="er"><h2>📝 Preguntas</h2><button class="ghost" id="editDone">Listo</button></div>
+    <select id="ecat" aria-label="Categoría"></select>
+    <div class="stat" id="estat"></div>
+    <div class="acts">
+      <button class="ghost" id="eCopy">📋 Copiar mis cambios</button>
+      <button class="ghost" id="eReset">↩️ Restaurar categoría</button>
+    </div>
+  </div>
+  <div class="addq">
+    <h3>➕ Agregar pregunta</h3>
+    <div class="qform" id="addQ"></div>
+  </div>
+  <div id="elist"></div>
+</section>
+<div id="copyDlg" role="dialog" aria-modal="true" aria-label="Mis cambios">
+  <div>
+    <h2 style="font-size:24px">📋 Mis cambios</h2>
+    <p class="hint" style="margin:0">Pégalos en el chat con Claude para dejarlos fijos en la app para todos.</p>
+    <textarea id="copyTxt" readonly></textarea>
+    <button class="big" id="copyGo">Copiar</button>
+    <button class="ghost" id="copyClose">Cerrar</button>
+  </div>
+</div>
+
+<!-- ============ PAUSA ============ -->
+<style>
+#pauseDlg{position:fixed;inset:0;background:rgba(10,3,16,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+#pauseDlg.on{display:flex}
+#pauseDlg>div{background:var(--bg2);border-radius:24px;padding:22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#pauseDlg h2{font-size:32px;font-weight:800}
+</style>
+<div id="pauseDlg" role="dialog" aria-modal="true" aria-label="Pausa">
+  <div>
+    <h2>⏸ Pausa</h2>
+    <button class="big" id="resumeBtn">Continuar</button>
+    <button class="ghost" id="restartBtn">Repetir la ronda</button>
+    <button class="ghost" id="pCfg">⚙️ Cambiar modo</button>
+    <button class="ghost" id="quitBtn">Salir al menú</button>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="parts"></div>
+
+<script>
+{
+/* ---------- PREGUNTAS ----------
+   Formato: nivel (1 fácil, 2 normal, 3 difícil) + texto. "!" después del número = no lleva letra. */
+const CATS = [
+{id:'at',ic:'📜',n:'Biblia: Antiguo Testamento',b:1,t:`
+1 Un personaje del Antiguo Testamento
+1 Un profeta del Antiguo Testamento
+1 Un libro del Antiguo Testamento
+1 Un animal que entró al arca de Noé
+1 Un personaje del libro de Génesis
+1 Una historia del Antiguo Testamento
+1 Un hombre del Antiguo Testamento
+1 Algo que había en el huerto del Edén
+1 Un personaje de la historia de Moisés y el Éxodo
+1 Algo que el pueblo de Israel comió o usó en el desierto
+1 Un personaje de la historia de José
+1 Un animal que aparece en el Antiguo Testamento
+1 Algo de la historia de David y Goliat
+1 Un lugar del Antiguo Testamento
+2 Un rey de Israel o de Judá
+2 Una mujer del Antiguo Testamento
+2 Un enemigo del pueblo de Israel (persona o pueblo)
+2 Un objeto del tabernáculo o del templo
+2! Un milagro del Antiguo Testamento
+2 Una batalla o guerra del Antiguo Testamento
+2 Un personaje de la historia de David
+2 Un personaje de los libros de Samuel
+2 Una ciudad del Antiguo Testamento
+2 Un río, mar o monte del Antiguo Testamento
+2 Algo que Dios hizo en la creación
+2 Un pueblo o nación del Antiguo Testamento
+2 Un personaje del libro de Éxodo
+2 Un personaje que tuvo un sueño o una visión
+2 Un sacerdote o levita del Antiguo Testamento
+2 Algo relacionado con la Pascua en Egipto
+2 Un personaje de la historia de Elías o Eliseo
+2 Algo que se usaba en los sacrificios o en el culto
+2 Un personaje relacionado con Abraham
+3 Un personaje de los libros de Reyes o Crónicas
+3! Una frase de los Salmos que sepas de memoria
+3 Un personaje del libro de Jueces
+3 Un personaje de los libros de Esdras, Nehemías o Ester
+3 Un personaje del libro de Daniel
+3 Un descendiente de Abraham
+3 Una fiesta o costumbre judía del Antiguo Testamento
+3 Un extranjero que aparece en la historia de Israel
+3 Un profeta o personaje que confrontó a un rey
+3 Un lugar donde Israel acampó o peleó
+3 Un personaje de los libros proféticos
+3 Un personaje del libro de Josué
+3 Un personaje que construyó algo en el Antiguo Testamento
+3 Un oficio del Antiguo Testamento
+3 Una promesa de Dios en el Antiguo Testamento
+3 Un personaje que estuvo preso o en el exilio
+3 Un rey extranjero del Antiguo Testamento`},
+{id:'nt',ic:'✝️',n:'Biblia: Nuevo Testamento',b:1,t:`
+1 Un personaje del Nuevo Testamento
+1 Un libro del Nuevo Testamento
+1! Un milagro de Jesús
+1 Algo relacionado con el nacimiento de Jesús
+1 Algo que hizo Jesús
+1 Una persona que habló con Jesús
+1 Un lugar donde estuvo Jesús
+1 Algo relacionado con la última cena
+1 Algo relacionado con la crucifixión o la resurrección
+1 Un hombre del Nuevo Testamento
+1 Algo que se menciona en las parábolas
+1 Algo relacionado con el bautismo
+1 Un discípulo o seguidor de Jesús
+1 Algo que hacía la iglesia primitiva
+2! Una parábola de Jesús
+2 Una ciudad o lugar del Nuevo Testamento
+2 Una mujer del Nuevo Testamento
+2 Una persona que Jesús sanó o ayudó
+2 Una autoridad o líder religioso del Nuevo Testamento
+2 Una enseñanza de Jesús
+2 Una enseñanza de las cartas de Pablo
+2 Algo que aparece en el Sermón del Monte
+2 Un personaje de los evangelios
+2 Un oficio o trabajo en el Nuevo Testamento
+2 Un animal que aparece en el Nuevo Testamento
+2 Un alimento que aparece en el Nuevo Testamento
+2 Una pregunta que le hicieron a Jesús
+2 Algo relacionado con Pentecostés
+2 Un objeto que aparece en los evangelios
+2 Algo que hicieron los apóstoles después de la resurrección
+2 Una virtud que enseña el Nuevo Testamento
+2 Algo que aparece en el libro de Apocalipsis
+2 Un personaje que se arrepintió o cambió su vida
+3 Un personaje del libro de Hechos
+3 Un compañero o colaborador del apóstol Pablo
+3 Un lugar que visitó el apóstol Pablo
+3 Un personaje mencionado en las cartas del Nuevo Testamento
+3 Una persona que se convirtió en el libro de Hechos
+3 Algo que sufrió el apóstol Pablo
+3 Una iglesia mencionada en el Nuevo Testamento
+3 Un título de Jesús (Cordero, Hijo de David…)
+3 Un personaje que se opuso al evangelio
+3 Un don espiritual
+3! Un versículo del Nuevo Testamento que sepas de memoria (solo el inicio)
+3 Algo que Jesús dijo sobre el reino de los cielos
+3 Un milagro hecho por los apóstoles
+3 Una región o provincia del Nuevo Testamento
+3 Algo del templo de Jerusalén en tiempos de Jesús
+3 Un mandato o consejo de las cartas del Nuevo Testamento`},
+{id:'bg',ic:'📖',n:'Biblia en general',b:1,t:`
+1 Un personaje bíblico
+1 Un libro de la Biblia
+1 Un animal que aparece en la Biblia
+1 Un alimento mencionado en la Biblia
+1 Un objeto que aparece en una historia bíblica
+1 Algo que hacemos en la iglesia
+1 Una planta, árbol o fruto de la Biblia
+1 Una ciudad de la Biblia
+1 Algo que hay en un templo o iglesia
+1 Una palabra que aparece en un himno o canto cristiano
+1 Un nombre bíblico que se usa hoy
+1 Algo que Dios creó
+1 Un personaje bíblico que oraba
+1 Algo que se lleva a la iglesia
+1 Un material o color que aparece en la Biblia
+2 Un río, mar o monte de la Biblia
+2 Un oficio o profesión en la Biblia
+2 Una virtud o cualidad que agrada a Dios
+2 Un instrumento musical de la Biblia
+2 Un personaje bíblico que fue rey o gobernante
+2 Un pecado que menciona la Biblia
+2 Una palabra relacionada con la salvación
+2 Un atributo o cualidad de Dios
+2 Un himno o canto cristiano
+2 Un personaje bíblico que hizo un viaje
+2 Un personaje bíblico que tuvo fe
+2 Algo que se usaba en tiempos bíblicos
+2 Un personaje bíblico que fue padre o madre
+2 Una historia bíblica para niños
+2 Un personaje bíblico joven
+2 Una palabra que usamos en la iglesia
+2 Una piedra preciosa o metal de la Biblia
+2 Una prenda de ropa de tiempos bíblicos
+2 Algo que se ofrecía a Dios
+3! Un versículo que sepas de memoria (solo el inicio)
+3 Un personaje bíblico con un hermano o hermana famoso
+3 Un predicador, teólogo o misionero de la historia
+3 Una doctrina o enseñanza cristiana
+3 Un personaje bíblico que desobedeció a Dios
+3 Un personaje bíblico que fue soldado
+3 Un personaje bíblico que escribió parte de la Biblia
+3 Un lugar donde Dios o un ángel se apareció a alguien
+3 Una palabra relacionada con la oración
+3 Un personaje bíblico que vivió en un palacio
+3 Un personaje bíblico extranjero
+3 Un personaje bíblico que lloró
+3 Algo que se menciona en Proverbios
+3 Un personaje bíblico que fue perdonado
+3 Un personaje bíblico que vio a un ángel`},
+{id:'igl',ic:'⛪',n:'Mi iglesia',b:1,t:`
+1 Algo que hay en un templo
+1 Algo que hacemos en un culto
+1 Algo que se lleva a la iglesia
+1 Un canto o himno que cantamos
+1 Un ministerio de la iglesia
+1 Algo que hace un buen hermano en la fe
+1 Algo que se hace en la escuela dominical
+1 Algo que se come en una convivencia de la iglesia
+1 Algo que se usa en la alabanza
+1 Un día o evento especial en la iglesia
+1 Algo por lo que oramos
+1 Una palabra que se dice mucho en la iglesia
+1 Algo que trae una Biblia además del texto (mapas, índice…)
+1 Algo que se hace en un campamento de jóvenes
+1 Algo que se necesita para limpiar el templo
+2 Un instrumento que se toca en la iglesia
+2 Una actividad para niños en la iglesia
+2 Algo que se prepara para una boda en la iglesia
+2 Algo que se hace en un estudio bíblico
+2 Una tarea que hace un voluntario
+2 Algo que se lleva a un enfermo o necesitado
+2 Algo que se decora en Navidad en la iglesia
+2 Algo que se hace en una reunión de oración
+2 Una cualidad de un buen maestro de escuela dominical
+2 Algo que se necesita para un bautismo
+2 Algo relacionado con la Santa Cena
+2 Algo que se hace en una campaña evangelística
+2 Algo que se planea para un retiro
+2 Un tema para una predicación
+2 Un lugar donde la iglesia puede servir
+2 Algo que se usa en el sonido o la proyección
+2 Algo que hace un ujier
+2 Una palabra para animar a un hermano
+2 Algo que se aprende en la iglesia
+3 Un himno antiguo
+3 Un libro o autor cristiano
+3 Un misionero conocido
+3 Algo que se hace en una conferencia o congreso
+3 Una disciplina espiritual (ayuno, lectura…)
+3 Algo que se necesita para un viaje misionero
+3 Una evidencia de una vida cristiana
+3 Algo que se celebra en un aniversario de la iglesia
+3 Una pregunta que hace alguien nuevo en la iglesia
+3 Algo que se anuncia al final del culto
+3 Una forma de servir sin que nadie te vea
+3 Algo que se hace para recibir a un visitante
+3 Un compromiso de un miembro de la iglesia
+3 Una palabra relacionada con la adoración
+3 Algo que se hace en una vigilia
+3 Un motivo para dar gracias a Dios
+3 Algo que hace la iglesia en Semana Santa`},
+{id:'mx',ic:'🇲🇽',n:'México',t:`
+1 Un estado de la República Mexicana
+1 Un platillo mexicano
+1 Un dulce o postre mexicano
+1 Algo que venden en un tianguis
+1 Una ciudad de México
+1 Una tradición mexicana
+1 Un antojito mexicano
+1 Una fruta que se da en México
+1 Algo que ves en una fiesta mexicana
+1 Un ingrediente de la comida mexicana
+1 Algo que venden en la calle en México
+1 Un equipo de fútbol mexicano
+1 Una bebida mexicana sin alcohol
+1 Algo que hay en la plaza de un pueblo
+2 Un lugar turístico de México
+2 Un personaje histórico de México
+2 Un juego tradicional mexicano
+2 Una playa de México
+2 Una capital de estado de México
+2 Una salsa o guiso mexicano
+2 Algo relacionado con la Independencia de México
+2 Una palabra que solo decimos en México
+2 Un pan dulce mexicano
+2 Una artesanía mexicana
+2 Un cantante o grupo musical mexicano
+2 Un lugar famoso de la Ciudad de México
+2 Un tipo de chile
+2 Una marca mexicana
+2 Algo que se hace en Navidad en México
+2 Una prenda típica mexicana
+2 Algo relacionado con la Revolución Mexicana
+2 Un transporte que se usa en México
+2 Un animal que vive en México
+2 Un deporte popular en México
+3 Una zona arqueológica de México
+3 Un río, volcán o montaña de México
+3 Un pueblo mágico
+3 Un presidente de México
+3 Un pueblo indígena de México
+3 Una palabra que viene del náhuatl
+3 Un platillo típico de una región de México
+3 Un escritor, pintor o artista mexicano
+3 Una ciudad fronteriza de México
+3 Un puerto de México
+3 Algo de la época prehispánica
+3 Un municipio de tu estado
+3 Una avenida o calle famosa de México
+3 Un utensilio típico de una cocina mexicana
+3 Un tipo de tamal o de mole
+3 Una universidad o escuela de México`},
+{id:'food',ic:'🍎',n:'Comida y bebida',t:`
+1 Una fruta
+1 Una verdura
+1 Algo que se desayuna
+1 Algo dulce
+1 Algo que encuentras en un mercado
+1 Algo que lleva una torta o un sándwich
+1 Algo que se come frío
+1 Algo que se come caliente
+1 Una bebida sin alcohol
+1 Algo que se compra en la panadería
+1 Algo que hay en el refrigerador
+1 Un tipo de carne
+1 Algo que se come con cuchara
+1 Algo que pones en una ensalada
+1 Una botana
+2 Un ingrediente para hacer pastel
+2 Algo que se come con tortilla
+2 Un condimento o especia
+2 Algo que se hace al horno
+2 Un tipo de pan
+2 Algo que se fríe
+2 Algo que se vende enlatado
+2 Un tipo de queso
+2 Un sabor de helado o paleta
+2 Algo que lleva una pizza
+2 Un pescado o marisco
+2 Algo que se come en una fiesta
+2 Una semilla, nuez o cereal
+2 Un postre
+2 Algo amargo, ácido o salado
+2 Algo que se cena
+2 Una sopa o caldo
+2 Algo que lleva leche
+2 Un jugo o agua fresca
+3 Un platillo de otro país
+3 Algo que se cocina en una olla
+3 Un tipo de pasta
+3 Una hierba de cocina
+3 Un utensilio de cocina
+3 Un platillo hecho con huevo
+3 Algo que venden en un restaurante de comida rápida
+3 Un ingrediente de la comida china o japonesa
+3 Algo que lleva harina
+3 Una fruta tropical
+3 Un platillo hecho con arroz
+3 Algo que se conserva en vinagre o en almíbar
+3 Una forma de cocinar (asar, hervir…)
+3 Algo que se unta
+3 Un alimento hecho de maíz
+3 Algo que se come en Navidad o Año Nuevo`},
+{id:'ani',ic:'🦁',n:'Animales',t:`
+1 Un animal
+1 Un animal de granja
+1 Un animal salvaje
+1 Una mascota
+1 Un ave
+1 Un animal que vive en el mar
+1 Un insecto
+1 Un animal grande
+1 Un animal pequeño
+1 Un animal que vuela
+1 Un animal del zoológico
+1 Un animal de cuatro patas
+1 Un animal que nada
+1 Un animal que hace un sonido fuerte
+2 Un animal que pone huevos
+2 Una raza de perro
+2 Un animal que vive en el desierto o en el frío
+2 Un animal que come carne
+2 Un animal que come plantas
+2 Un animal con cuernos o colmillos
+2 Un animal de río o de lago
+2 Un animal nocturno
+2 Un animal con rayas o manchas
+2 Un animal que da miedo
+2 Un animal rápido
+2 Un animal lento
+2 Un animal de México
+2 Un animal que vive en los árboles
+2 Un animal que vive en grupo o manada
+2 Un ave de colores
+2 Una cría de animal (cachorro, potro…)
+2 Una raza de gato o de caballo
+2 Un animal que vive bajo tierra
+3 Un animal de la selva
+3 Un reptil o anfibio
+3 Un animal en peligro de extinción
+3 Un animal de África
+3 Un animal de Asia o de Australia
+3 Un pez
+3 Un animal marino que no es pez
+3 Un ave de presa o un ave grande
+3 Un mamífero
+3 Un animal que cambia de color o de forma
+3 Un animal que se usa para trabajar o transportar
+3 Un animal venenoso
+3 Un animal que hiberna o migra
+3 Un roedor
+3 Un animal con caparazón o concha
+3 Un animal que aparece en la Biblia
+3 Un animal de montaña`},
+{id:'casa',ic:'🏠',n:'Casa y objetos',t:`
+1 Algo que encuentras en la cocina
+1 Algo que encuentras en el baño
+1 Un mueble
+1 Algo que encuentras en una recámara
+1 Una prenda de ropa
+1 Un juguete
+1 Algo que hay en la sala
+1 Algo de vidrio
+1 Algo que se conecta a la corriente
+1 Algo que hay en una mochila
+1 Algo de plástico
+1 Algo que usas para dormir
+1 Un calzado o accesorio
+1 Algo que se lava
+1 Algo que hay en un escritorio
+2 Un aparato eléctrico de la casa
+2 Una herramienta
+2 Algo para limpiar
+2 Algo que se guarda en un cajón
+2 Algo que hay en un jardín o patio
+2 Algo que llevas en la maleta de viaje
+2 Algo que hay en un botiquín
+2 Algo que hay en la cochera
+2 Algo de madera
+2 Algo de metal
+2 Algo para decorar la casa
+2 Algo que hay en un salón de clases
+2 Algo que se usa en un día de lluvia
+2 Algo del supermercado que no sea comida
+2 Algo que usas para arreglarte
+2 Algo que funciona con pilas
+2 Algo que se usa para lavar o planchar ropa
+2 Algo que se descompone en la casa
+2 Algo que tiene llave o candado
+3 Algo que se usa para coser o tejer
+3 Algo que venden en una ferretería
+3 Una parte de una casa
+3 Un material de construcción
+3 Algo que venden en una papelería
+3 Algo para cuidar a un bebé
+3 Algo de la farmacia que no sea medicina
+3 Algo que hay en el techo o en la pared
+3 Una tela o material de ropa
+3 Algo que se usa en la playa
+3 Algo antiguo que había en las casas
+3 Algo para acampar
+3 Algo que se guarda en el clóset
+3 Algo que venden en una tienda de regalos
+3 Algo que se usa en una fiesta de cumpleaños
+3 Algo que sirve para medir`},
+{id:'geo',ic:'🌎',n:'Lugares y países',t:`
+1 Un país
+1 Un lugar de la ciudad (tienda, parque…)
+1 Un lugar a donde vas de vacaciones
+1 Una ciudad del mundo
+1 Un país de América
+1 Un lugar donde se trabaja
+1 Un lugar donde se compra algo
+1 Un lugar de una escuela
+1 Un lugar donde hay mucha gente
+1 Un lugar donde hay agua
+1 Un lugar al aire libre
+1 Un lugar dentro de un edificio
+1 Un lugar a donde va la familia el fin de semana
+2 Una capital del mundo
+2 Un país de Europa
+2 Un monumento o lugar famoso del mundo
+2 Un país donde se habla español
+2 Una ciudad de Estados Unidos
+2 Una isla
+2 Un lugar de un aeropuerto
+2 Un lugar de un pueblo
+2 Un lugar donde se hace deporte
+2 Un lugar donde no puedes hacer ruido
+2 Un país con playa
+2 Un lugar de la naturaleza (bosque, cañón…)
+2 Una ciudad de Europa
+2 Un lugar que da miedo
+2 Un lugar donde se guardan cosas
+2 Un país grande
+2 Un lugar donde viven animales
+3 Un país de Asia o de África
+3 Un río, mar u océano
+3 Un idioma
+3 Una ciudad de Sudamérica
+3 Una montaña, volcán o cordillera del mundo
+3 Una ciudad de Asia
+3 Un desierto, selva o región famosa
+3 Un país donde hace frío casi todo el año
+3 Un lugar famoso de Estados Unidos
+3 Un país pequeño
+3 Un estadio, museo o parque famoso
+3 Un gentilicio (mexicano, francés…)
+3 Una ciudad con puerto
+3 Un lugar histórico del mundo
+3 Un país donde no se habla español
+3 Una ciudad que te gustaría conocer
+3 Un estado o provincia de otro país`},
+{id:'work',ic:'💼',n:'Trabajo y oficina',t:`
+1 Algo que encuentras en una oficina
+1 Una profesión u oficio
+1 Algo que hay en una computadora
+1 Un artículo de papelería
+1 Algo que haces en el trabajo
+1 Algo que llevas al trabajo
+1 Una herramienta de trabajo
+1 Algo que hay en una sala de juntas
+1 Un uniforme o equipo de trabajo
+1 Un lugar de trabajo
+1 Algo que pasa en un día de trabajo
+1 Algo que hay en el comedor de la oficina
+1 Una tecla del teclado
+2 Algo que pasa en una junta
+2 Una palabra relacionada con computadoras
+2 Un departamento de una empresa
+2 Algo que usas para comunicarte en el trabajo
+2 Una aplicación o programa de computadora
+2 Algo que hay en una fábrica o almacén
+2 Un puesto en una empresa
+2 Algo que te preguntan en una entrevista de trabajo
+2 Una prestación o beneficio laboral
+2 Algo que se celebra en el trabajo
+2 Un documento de oficina
+2 Una red social o página de internet
+2 Algo que hace un jefe
+2 Una palabra relacionada con el tiempo o el horario
+2 Una función o botón de un celular
+2 Algo que te distrae en el trabajo
+2 Algo que se imprime
+2 Una palabra de correo electrónico
+3 Una palabra relacionada con ventas o clientes
+3 Una cualidad de un buen compañero de trabajo
+3 Una palabra relacionada con dinero o finanzas
+3 Un medio para transportar mercancía
+3 Una palabra relacionada con proyectos
+3 Un error común en el trabajo
+3 Una habilidad que se aprende en el trabajo
+3 Una palabra de recursos humanos
+3 Una palabra de seguridad industrial
+3 Un término de contabilidad
+3 Una carrera universitaria
+3 Algo que se mide en una empresa
+3 Una palabra en inglés que se usa en la oficina
+3 Un hábito de una persona productiva
+3 Una palabra relacionada con la calidad
+3 Algo que hace un buen líder
+3 Una empresa famosa`},
+{id:'lr',ic:'🔌',n:'LatinRep',t:`
+1 Algo que hay en un correo electrónico
+1 Algo que pide un cliente
+1 Una palabra en inglés que usamos en el trabajo
+1 Un componente electrónico
+1 Algo que hay en una planta de manufactura
+1 Algo que tienes en tu escritorio
+1 Una palabra relacionada con un pedido
+1 Un producto que lleva un chip adentro
+1 Un motivo por el que un cliente se queja
+1 Un aparato electrónico
+1 Algo que haces al llegar a la oficina
+1! Una frase típica para cerrar un correo
+1 Una palabra relacionada con envíos
+1 Algo que se revisa antes de mandar una cotización
+1 Una industria que usa semiconductores
+2 Una palabra o pantalla de SAP
+2 Un documento de compraventa (factura, orden de compra…)
+2 Una sigla que usamos en el trabajo (PO, RFQ, MOQ…)
+2 Un dato que lleva una orden de compra
+2 Un motivo para cambiar una orden de compra
+2 Un tipo de empresa en la cadena de suministro
+2 Una ciudad con plantas de manufactura
+2 Una paquetería o transportista
+2 Algo que afecta el tiempo de entrega
+2 Un producto que se fabrica en México
+2 Una palabra de logística
+2 Una métrica de servicio al cliente
+2 Algo que hace un buen representante de servicio al cliente
+2 Algo que le preguntas a un cliente
+2 Una parte de una computadora
+2 Algo que protege a los componentes al empacarlos
+2 Una función de Excel
+2 Algo que hay en un almacén
+2 Un área con la que hablas en el trabajo
+2 Una herramienta de mejora continua
+3 Un fabricante de semiconductores o componentes
+3 Un tipo de circuito integrado o chip
+3 Una palabra de importación o aduanas
+3 Una palabra de calidad (inspección, auditoría…)
+3 Un mercado o industria cliente de Analog Devices
+3 Un concepto de electrónica
+3 Una causa de retraso en la cadena de suministro
+3 Una palabra de inventario
+3 Una palabra relacionada con precios o costos
+3 Un país o región donde se fabrican componentes
+3 Una palabra de manufactura esbelta (lean)
+3 Algo que puede medir un sensor
+3 Algo que aparece en una hoja de datos (datasheet)
+3 Algo que se platica en una junta con clientes
+3 Un término de comercio internacional`},
+{id:'dep',ic:'⚽',n:'Deportes y pasatiempos',t:`
+1 Un deporte
+1 Un pasatiempo
+1 Un juego de niños
+1 Algo que se usa para hacer deporte
+1 Un instrumento musical
+1 Algo que haces en vacaciones
+1 Algo que hay en un parque
+1 Algo que llevas a un día de campo
+1 Algo que hay en una fiesta
+1 Un deporte con pelota
+1 Algo que haces el fin de semana
+1 Un juego de mesa
+1 Algo que haces en la playa
+1 Un ejercicio físico
+2 Un deporte olímpico
+2 Un deporte de equipo
+2 Un deporte individual
+2 Algo que hay en un estadio
+2 Una palabra del fútbol
+2 Una palabra del béisbol o del básquetbol
+2 Un juego de cartas, de dados o de destreza
+2 Un pasatiempo que se hace en casa
+2 Un pasatiempo al aire libre
+2 Algo que se colecciona
+2 Algo para pescar o acampar
+2 Algo para pintar o dibujar
+2 Un baile
+2 Una manualidad
+2 Un deporte acuático
+2 Un deporte de invierno o de montaña
+2 Algo que hay en un gimnasio
+2 Algo que pasa en una competencia
+2 Algo que hay en una feria
+3 Una posición o jugador en un deporte (portero, pícher…)
+3 Un equipo deportivo famoso
+3 Un deportista famoso
+3 Un deporte que se juega con raqueta o con bate
+3 Una regla de un deporte
+3 Un instrumento de cuerda, viento o percusión
+3 Un género musical
+3 Una palabra del ajedrez
+3 Algo que necesita una banda para tocar
+3 Un juego tradicional de otro país
+3 Un deporte de combate o de puntería
+3 Un pasatiempo poco común
+3 Algo que se mide en un deporte
+3 Algo que haces en un campamento
+3 Una carrera o competencia famosa
+3 Algo para andar en bicicleta
+3 Una palabra del atletismo o de la natación`},
+{id:'nat',ic:'🌿',n:'Naturaleza y ciencia',t:`
+1 Algo que hay en el cielo
+1 Una flor
+1 Un color
+1 Un árbol
+1 Una parte del cuerpo humano
+1 Algo que hay en la playa
+1 Algo que hay en el bosque
+1 Algo que hay en un jardín
+1 Algo que cae del cielo
+1 Algo verde de la naturaleza
+1 Algo que hay en el campo
+1 Algo que crece
+1 Algo que hay en un río
+1 Algo que da luz
+2 Un fenómeno del clima
+2 Una parte de una planta
+2 Algo que se recicla
+2 Algo que hay en el espacio
+2 Algo que tiene que ver con el agua
+2 Una parte de la cara
+2 Algo que hay en el desierto
+2 Algo relacionado con el fuego
+2 Algo que hay en un volcán o montaña
+2 Una planta medicinal o de olor
+2 Algo que se ve con un microscopio o un telescopio
+2 Algo que percibes con los sentidos
+2 Algo que hay en una cueva
+2 Algo relacionado con el invierno o el verano
+2 Una herramienta de un científico
+2 Un desastre natural
+2 Una forma de energía
+2 Algo que contamina
+2 Un cactus, hongo o planta curiosa
+3 Un elemento de la tabla periódica
+3 Un hueso o un órgano del cuerpo
+3 Una piedra, metal o mineral
+3 Un científico o inventor famoso
+3 Un invento importante
+3 Una rama de la ciencia
+3 Un gas o un líquido
+3 Algo relacionado con la salud o la higiene
+3 Algo relacionado con la electricidad
+3 Algo que se estudia en biología
+3 Una estrella, constelación o cuerpo celeste
+3 Algo relacionado con la luz o el sonido
+3 Una unidad de medida
+3 Un ecosistema
+3 Algo relacionado con la química
+3 Algo que hace el cuerpo humano (respirar…)
+3 Algo que se mide con un instrumento`},
+{id:'nom',ic:'🙋',n:'Nombres y marcas',t:`
+1 Nombre de mujer
+1 Nombre de hombre
+1 Un apellido
+1 Nombre para una mascota
+1 Una marca de comida o bebida
+1 Una marca de ropa o zapatos
+1 Un nombre para un bebé
+1 Un nombre de persona de otro país
+1 Una marca de autos
+1 El nombre de alguien que conozcas
+1 Una tienda o supermercado
+1 Una marca de celulares o computadoras
+1 Un apodo cariñoso
+2 Un nombre que sirve para hombre y para mujer
+2 Nombre de una calle o colonia
+2 Un nombre compuesto (José Luis, María Fernanda…)
+2 Un nombre bíblico que se usa hoy
+2 Una marca de dulces o galletas
+2 Una marca de productos de limpieza
+2 Una marca de electrodomésticos
+2 Una cadena de restaurantes
+2 Un nombre de persona que termina en A
+2 Un nombre de persona que termina en O
+2 Un nombre antiguo o de abuelito
+2 Un nombre de persona en inglés
+2 Una marca de bebidas
+2 Una empresa de tecnología
+2 Una aerolínea o línea de autobuses
+2 Una marca deportiva
+2 Un banco
+2 Un nombre de persona de cinco letras
+2 Una marca de juguetes
+3 Un apellido que también es una cosa o un lugar
+3 Un nombre de persona de más de tres sílabas
+3 Una marca de herramientas
+3 Una marca de cosméticos o de cuidado personal
+3 Una marca de pinturas o materiales
+3 Un nombre de persona italiano o francés
+3 Una marca de relojes o de lentes
+3 Una tienda departamental
+3 Una cadena de farmacias o tiendas de conveniencia
+3 Un nombre de persona con acento escrito
+3 Una empresa mexicana
+3 Una marca que también es una palabra común
+3 Un nombre de lugar que también es nombre de persona
+3 Un apellido terminado en -ez
+3 Una marca de llantas o refacciones
+3 Un nombre de persona hebreo o griego
+3! Un nombre que empieza y termina con vocal`},
+{id:'cosas',ic:'🔴',n:'Cosas y características',t:`
+1 Algo rojo
+1 Algo redondo
+1 Algo frío
+1 Algo caliente
+1 Un medio de transporte
+1 Algo azul
+1 Algo blanco
+1 Algo grande
+1 Algo pequeño
+1 Algo que se come
+1 Algo que se usa en la escuela
+1 Algo que tiene agua
+1 Algo que se puede abrir
+1 Algo duro
+1 Algo que vuela y no es animal
+2 Algo verde
+2 Algo amarillo
+2 Algo suave
+2 Algo que hace ruido
+2 Algo pesado
+2 Algo que brilla
+2 Algo que tiene ruedas
+2 Algo que se rompe fácilmente
+2 Algo que huele bien
+2 Algo que usa electricidad
+2 Una profesión que usa uniforme
+2 Algo cuadrado
+2 Algo negro
+2 Algo que pica
+2 Algo pegajoso
+2 Algo que se dobla
+2 Algo que se infla
+2 Algo largo
+2 Algo que se derrite
+2 Algo que tiene patas y no es animal
+3 Algo que tiene botones
+3 Algo que se abre y se cierra
+3 Algo que tiene números
+3 Algo más grande que un coche
+3 Algo que cabe en tu bolsillo
+3 Algo que huele mal
+3 Algo transparente
+3 Algo que tiene dientes y no es animal
+3 Algo que se usa en pares
+3 Algo que tiene agujeros
+3 Algo que da vueltas
+3 Algo que se pone en la cabeza
+3 Algo morado o rosa
+3 Algo que tiene cuerdas o cables
+3 Algo que flota
+3 Algo que se usa una sola vez`},
+{id:'ent',ic:'🎬',n:'Entretenimiento',t:`
+1 Una película famosa
+1 Una caricatura
+1 Un personaje de caricatura
+1 Un cantante famoso
+1 Un programa de televisión
+1 Un superhéroe
+1 Una película de animación
+1 Un actor o actriz famoso
+1 Un personaje de cuento
+1 Una película infantil
+1 Un juguete famoso
+1 Un villano de película
+1 Un animal famoso de película o caricatura
+1 Un videojuego
+1 Algo que hay en un cine
+2 Una princesa o un príncipe de película
+2 Un grupo o banda musical
+2 Una serie o telenovela
+2 Un personaje de videojuego
+2 Un cuento clásico
+2 Un personaje de programa infantil
+2 Una plataforma para ver videos o escuchar música
+2 Un personaje de Disney
+2 Un personaje de una película de Pixar
+2 Un comediante famoso
+2 Un programa de concursos
+2 Una película de aventuras
+2 Una canción infantil
+2 Un robot o máquina famosa de película
+2 Un personaje con poderes
+2 Un conductor de televisión
+2 Una película de Navidad
+2 Una película basada en un libro
+2 Una caricatura japonesa
+3 Un director de cine
+3 Un actor o actriz mexicano
+3 Un cantante de los años 80 o 90
+3 Una película que ganó un premio
+3 Una saga o serie de películas
+3 Un personaje de historieta o cómic
+3 Un personaje de una caricatura antigua
+3 Un villano de caricatura
+3 Una película de deportes
+3 Un compositor de música clásica
+3 Una película de animales
+3 Un programa de televisión antiguo
+3 Un personaje de un libro famoso
+3 Una pareja o dúo famoso
+3 Un personaje secundario famoso
+3 Una película musical
+3 Un cantante de música cristiana`}
+];
+const parse = t => t.trim().split('\n').map(s=>{s=s.trim();const nl=s[1]==='!';return{lv:+s[0],l:!nl,t:s.slice(nl?2:1).trim()}});
+CATS.forEach(c=>c.items=parse(c.t));
+
+/* Letras: nunca K, W, X, Y, Ñ */
+const LETTERS = {1:'ABCDELMPRST',2:'ABCDEFGHIJLMNOPRSTV',3:'ABCDEFGHIJLMNOPQRSTUVZ'};
+const FUSE = {corta:[15,32],media:[25,48],larga:[40,72]};
+const OBJS = [
+ {e:'🥔',n:'la papa caliente',b:'¡Se quemó la papa!',p:['🔥','🥔','💥'],s:'big'},
+ {e:'💣',n:'la bomba',b:'¡BOOM!',p:['💥','🔥','💨'],s:'big'},
+ {e:'🎈',n:'el globo',b:'¡PUM! Reventó el globo',p:['🎈','✨','💥'],s:'pop'},
+ {e:'🥚',n:'el huevo',b:'¡Splash! Se rompió el huevo',p:['🍳','🥚','💦'],s:'pop'},
+ {e:'🍉',n:'la sandía',b:'¡Splat! Reventó la sandía',p:['🍉','💦','💥'],s:'big'},
+ {e:'🌽',n:'el elote',b:'¡POP! Se hizo palomitas',p:['🍿','🌽','✨'],s:'pop'},
+ {e:'🎁',n:'el regalo',b:'¡Sorpresa! Explotó el regalo',p:['🎉','🎊','✨'],s:'pop'},
+ {e:'🪅',n:'la piñata',b:'¡Se rompió la piñata!',p:['🍬','🎊','🍭'],s:'pop'}
+];
+const CARDS = [
+ {i:'🔄',t:'¡Reversa!',d:'Contesta y pásalo en la dirección contraria. Desde ahora el juego va al revés.'},
+ {i:'⏭️',t:'¡Salta!',d:'Contesta y pásalo saltándote a la persona de al lado.'},
+ {i:'✌️',t:'¡Doble!',d:'Esta vez tienes que dar 2 respuestas.'},
+ {i:'🎯',t:'¡Tú eliges!',d:'Contesta y pásalo a quien tú quieras.'}
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let custom = store.get('papa.custom',[]);
+const allCats = () => CATS.concat(custom);
+const DEF = {mode:'basta',elim:'directa',dif:2,fuse:'media',letras:false,cartas:false,cats:[]};
+let S = {names:[],cfg:Object.assign({},DEF,store.get('papa.cfg2',{}))};
+let G = null;
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function saveCfg(){store.set('papa.cfg2',S.cfg)}
+
+/* ---------- CONFIGURACIÓN ---------- */
+function renderPlayers(){
+  $('pcount').textContent = S.names.length+' / 20';
+  $('plist').innerHTML = S.names.map((n,i)=>`<span class="chip">${esc(n)}<button data-i="${i}" aria-label="Quitar ${esc(n)}">×</button></span>`).join('');
+}
+function renderOpts(){
+  document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',String(S.cfg[b.dataset.k])===b.dataset.v));
+  $('letras').checked = !!S.cfg.letras; $('cartas').checked = !!S.cfg.cartas;
+}
+function renderCats(){
+  const cats = allCats();
+  S.cfg.cats = S.cfg.cats.filter(id=>cats.some(c=>c.id===id));
+  $('clist').innerHTML = cats.map(c=>`<button class="cat${S.cfg.cats.includes(c.id)?' on':''}" data-c="${c.id}"><i>${c.ic}</i><span>${esc(c.n)}</span>${c.custom?`<span class="del" data-del="${c.id}" role="button" aria-label="Borrar categoría">×</span>`:''}<span class="ck" aria-hidden="true">${S.cfg.cats.includes(c.id)?'✓':''}</span></button>`).join('');
+  $('ccount').textContent = S.cfg.cats.length?S.cfg.cats.length+' elegidas':'Toca las que quieras jugar';
+}
+$('addForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v = $('pname').value.trim().replace(/\s+/g,' ');
+  $('perr').textContent='';
+  if(!v) return;
+  if(S.names.length>=20){$('perr').textContent='Máximo 20 jugadores.';return}
+  if(S.names.some(n=>n.toLowerCase()===v.toLowerCase())){$('perr').textContent='Ese nombre ya está. Agrega una inicial para distinguirlos.';return}
+  S.names.push(v); $('pname').value=''; renderPlayers(); $('pname').focus();
+});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.names.splice(+b.dataset.i,1);renderPlayers()});
+$('setup').addEventListener('click',e=>{
+  const o = e.target.closest('.opt');
+  if(o){S.cfg[o.dataset.k] = o.dataset.k==='dif'?+o.dataset.v:o.dataset.v;saveCfg();renderOpts();return}
+  const d = e.target.closest('[data-del]');
+  if(d){custom = custom.filter(c=>c.id!==d.dataset.del);delete EDITS[d.dataset.del];saveEdits();store.set('papa.custom',custom);renderCats();saveCfg();return}
+  const c = e.target.closest('.cat');
+  if(c){const id=c.dataset.c,i=S.cfg.cats.indexOf(id);i<0?S.cfg.cats.push(id):S.cfg.cats.splice(i,1);saveCfg();renderCats();return}
+});
+['letras','cartas'].forEach(id=>$(id).addEventListener('change',e=>{S.cfg[id]=e.target.checked;saveCfg()}));
+
+$('file').addEventListener('change',async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const txt = await f.text(); let cur=null, n=0; const touched=new Set();
+  txt.split(/\r?\n/).forEach(line=>{
+    let t = line.trim().replace(/^"|"$/g,'').replace(/[;,]+$/,'').trim();
+    if(!t) return;
+    if(t.startsWith('#')){
+      const name = t.slice(1).trim()||'Mis preguntas';
+      cur = custom.find(c=>c.n.toLowerCase()===name.toLowerCase());
+      if(!cur){cur={id:'c'+Date.now()+Math.floor(Math.random()*1e4),ic:'🗂️',n:name,custom:true,items:[]};custom.push(cur)}
+      touched.add(cur.id); return;
+    }
+    if(!cur){cur=custom.find(c=>c.n==='Mis preguntas');if(!cur){cur={id:'c'+Date.now(),ic:'🗂️',n:'Mis preguntas',custom:true,items:[]};custom.push(cur)}touched.add(cur.id)}
+    const nl = t.startsWith('!'); const text = nl?t.slice(1).trim():t;
+    if(text && !cur.items.some(i=>i.t===text)){cur.items.push({lv:0,l:!nl,t:text});n++}
+  });
+  touched.forEach(id=>{if(!S.cfg.cats.includes(id))S.cfg.cats.push(id)});
+  store.set('papa.custom',custom); saveCfg(); renderCats();
+  $('impmsg').textContent = n?`Listo: se agregaron ${n} preguntas en ${touched.size} categoría(s).`:'No encontré preguntas nuevas en ese archivo.';
+  e.target.value='';
+});
+$('copyTpl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('tpl').textContent);$('copyTpl').textContent='¡Copiado!'}catch(e){$('copyTpl').textContent='Selecciona el texto y cópialo'}});
+
+/* ---------- EDICIONES (se guardan en este celular) ---------- */
+let EDITS = store.get('papa.edits',{});
+const saveEdits = () => store.set('papa.edits',EDITS);
+const edOf = id => EDITS[id] || (EDITS[id]={hidden:[],mod:{},added:[]});
+function itemsOf(c){
+  const e = EDITS[c.id]||{hidden:[],mod:{},added:[]};
+  return c.items.map(it=>{const m=e.mod[it.t]||{};return{key:it.t,t:m.t??it.t,lv:m.lv??it.lv,l:m.l??it.l,h:e.hidden.includes(it.t),changed:!!e.mod[it.t]}})
+    .concat(e.added.map(a=>({key:a.id,t:a.t,lv:a.lv,l:a.l,h:false,added:true})));
+}
+function buildPool(){
+  const dif = S.cfg.dif, out=[];
+  allCats().filter(c=>S.cfg.cats.includes(c.id)).forEach(c=>itemsOf(c).filter(it=>!it.h).forEach(it=>{
+    const ok = it.lv===0 || (dif===1?it.lv===1:dif===2?it.lv<=2:it.lv>=2);
+    if(ok) out.push(it);
+  }));
+  return out;
+}
+
+/* ---------- SONIDO ---------- */
+let AC=null, noiseBuf=null;
+function ensureAudio(){
+  try{
+    if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+      noiseBuf=AC.createBuffer(1,AC.sampleRate*1.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    if(AC.state==='suspended')AC.resume();
+  }catch(e){AC=null}
+}
+function tone(f,dur,type,vol,when=0,slideTo){
+  if(!AC)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+}
+function noise(dur,vol,f1,f2,type='lowpass'){
+  if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(fl).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur);
+}
+let tickAlt=false;
+const sTick = p => {tickAlt=!tickAlt;tone(tickAlt?1250:950,.035,'square',.12+p*.12);if(p>.75)tone(1900,.05,'sine',.08,.0)};
+const sPass = () => noise(.18,.12,600,3000,'bandpass');
+const sCard = () => {tone(880,.18,'triangle',.25);tone(1320,.25,'triangle',.25,.1);tone(1760,.3,'triangle',.2,.2)};
+const sBoom = k => {
+  if(k==='big'){noise(1.4,.9,4000,120);tone(140,.9,'sine',.8,0,35)}
+  else{noise(.5,.8,6000,400,'lowpass');tone(500,.25,'triangle',.4,0,80)}
+};
+const sWin = () => [523,659,784,1047,1319].forEach((f,i)=>tone(f,.35,'triangle',.22,i*.13));
+const sLose = () => {tone(400,.25,'sawtooth',.12);tone(300,.4,'sawtooth',.12,.2)};
+const vib = p => {try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+let wake=null;
+async function wakeOn(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function wakeOff(){try{wake?.release()}catch(e){}wake=null}
+
+/* ---------- JUEGO ---------- */
+const alive = () => G.players.filter(p=>!p.out);
+
+$('startBtn').addEventListener('click',()=>{
+  ensureAudio();
+  const err=$('gerr'); err.textContent='';
+  if(S.mid){
+    if(!S.cfg.cats.length){err.textContent='Elige al menos una categoría.';return}
+    if(!buildPool().length){err.textContent='No hay preguntas con esa dificultad en las categorías elegidas.';return}
+    G.pool=shuffle(buildPool());G.pi=0;
+    if(G.from!=='result')G.round--;
+    exitMid();nextRound();return;
+  }
+  if(S.names.length<2){err.textContent='Agrega al menos 2 jugadores.';return}
+  if(!S.cfg.cats.length){err.textContent='Elige al menos una categoría.';return}
+  if(!buildPool().length){err.textContent='No hay preguntas con esa dificultad en las categorías elegidas.';return}
+  startGame();
+});
+
+function startGame(){
+  G = {players:S.names.map(n=>({n,lives:S.cfg.elim==='vidas'?2:1,out:false})),outOrder:[],round:0,pool:shuffle(buildPool()),pi:0,lastObj:-1};
+  nextRound();
+}
+function nextPrompt(){
+  /* Nunca repite una pregunta hasta usar todas; al reiniciar evita las más recientes */
+  G.used=G.used||[];
+  let free=G.pool.filter(it=>!G.used.includes(it.t));
+  if(!free.length){const keep=Math.min(6,Math.floor(G.pool.length/2));G.used=G.used.slice(-keep);free=G.pool.filter(it=>!G.used.includes(it.t))}
+  const it=rnd(free);G.used.push(it.t);
+  return {t:it.t,l:(S.cfg.letras&&it.l)?rnd(LETTERS[S.cfg.dif].split('')):null};
+}
+function nextRound(){
+  G.round++;
+  let oi; do{oi=Math.floor(Math.random()*OBJS.length)}while(oi===G.lastObj);
+  G.lastObj=oi; G.obj=OBJS[oi];
+  const a=alive();
+  $('rRound').textContent='Ronda '+G.round;
+  $('rObj').textContent=G.obj.e;
+  $('rName').textContent=rnd(a).n;
+  $('rLeft').textContent='Quedan '+a.length+' jugadores';
+  show('ready');
+}
+
+$('lightBtn').addEventListener('click',()=>{ensureAudio();startRound()});
+function startRound(){
+  const [mn,mx]=FUSE[S.cfg.fuse];
+  G.total=(mn+Math.random()*(mx-mn))*1000; G.elapsed=0; G.passes=0; G.lastCard=-9;
+  G.prompt=nextPrompt();
+  $('spr').textContent=G.obj.e;
+  $('pInfo').textContent='Ronda '+G.round+' · '+alive().length+' jugadores';
+  $('pLab').textContent=S.cfg.mode==='basta'?'Categoría de la ronda · nadie puede repetir':'Contesta y pasa el celular';
+  renderPlay(G.prompt,null);
+  show('play'); wakeOn(); cooldown(700);
+  resume();
+}
+function renderPlay(pr,card){
+  $('play').classList.toggle('special',!!card);
+  if(card){$('cI').textContent=card.i;$('cT').textContent=card.t;$('cD').textContent=card.d}
+  const pt=$('pText'); pt.textContent=pr.t; pt.classList.remove('in'); void pt.offsetWidth; pt.classList.add('in');
+  $('pLetter').style.display=pr.l?'flex':'none'; $('pL').textContent=pr.l||'';
+}
+function resume(){G.running=true;G.t0=performance.now();G.nextTick=G.t0;G.raf=requestAnimationFrame(loop)}
+function pause(){if(!G||!G.running)return;G.elapsed+=performance.now()-G.t0;G.running=false;cancelAnimationFrame(G.raf)}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){
+  if(!G.running)return;
+  const el=G.elapsed+(now-G.t0), p=Math.min(el/G.total,1);
+  if(p>=1){boom();return}
+  if(now>=G.nextTick){sTick(p);if(p>.6)vib(25);G.nextTick=now+110+900*Math.pow(1-p,1.6)}
+  $('play').style.setProperty('--heat',(p*p).toFixed(3));
+  if(!reduce){const amp=3+p*16,sp=.004+p*.02;$('spr').style.transform=`rotate(${Math.sin(now*sp)*amp}deg) scale(${1+p*.18+Math.sin(now*sp*2)*p*.05})`}
+  G.raf=requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.running){pause();$('pauseDlg').classList.add('on')}});
+
+let coolUntil=0;
+function cooldown(ms){
+  coolUntil=performance.now()+ms;const b=$('passBtn');b.style.setProperty('--cd',ms+'ms');
+  b.classList.remove('cool');void b.offsetWidth;b.classList.add('cool');
+  setTimeout(()=>b.classList.remove('cool'),ms);
+}
+$('passBtn').addEventListener('click',()=>{
+  if(!G||!G.running||performance.now()<coolUntil)return;
+  G.passes++;
+  let card=null;
+  if(S.cfg.cartas && G.passes-G.lastCard>=4 && Math.random()<.2){const pool=alive().length<=2?CARDS.filter(c=>c.i==='✌️'):CARDS;card=rnd(pool);G.lastCard=G.passes}
+  const pr = S.cfg.mode==='basta'?G.prompt:nextPrompt();
+  renderPlay(pr,card);
+  if(card){sCard();vib([80,60,80])}else{sPass();vib(15)}
+  cooldown(900);
+});
+
+function particles(list,count){
+  const box=$('parts');
+  for(let i=0;i<count;i++){
+    const s=document.createElement('span');s.className='pt-f';s.textContent=rnd(list);
+    const a=Math.random()*Math.PI*2,d=160+Math.random()*320;
+    s.style.cssText=`--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*720-360}deg;font-size:${24+Math.random()*30}px`;
+    box.appendChild(s);setTimeout(()=>s.remove(),1400);
+  }
+}
+let boomTimer=0;
+function boom(){
+  G.running=false; cancelAnimationFrame(G.raf); wakeOff();
+  sBoom(G.obj.s); vib([350,80,250]);
+  $('play').classList.remove('special');
+  $('bE').textContent=G.obj.e; $('bT').textContent='¡Perdiste!';
+  show('boom');
+  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  document.body.classList.remove('shake');void document.body.offsetWidth;document.body.classList.add('shake');
+  particles(G.obj.p,36);
+  clearTimeout(boomTimer); boomTimer=setTimeout(showPick,2300);
+}
+$('boom').addEventListener('click',()=>{clearTimeout(boomTimer);showPick()});
+
+let sel=-1;
+const hearts = p => S.cfg.elim==='vidas'?(p.lives>=2?'❤️❤️':'❤️🤍'):'';
+function showPick(){
+  if(!$('boom').classList.contains('on'))return;
+  sel=-1;$('confirmBtn').disabled=true;
+  $('pgrid').innerHTML=G.players.map((p,i)=>p.out?'':`<button class="pl" data-i="${i}">${esc(p.n)}${hearts(p)?`<small>${hearts(p)}</small>`:''}</button>`).join('');
+  show('pick');
+}
+$('pgrid').addEventListener('click',e=>{
+  const b=e.target.closest('.pl');if(!b)return;sel=+b.dataset.i;
+  document.querySelectorAll('.pl').forEach(x=>x.classList.toggle('on',x===b));$('confirmBtn').disabled=false;
+});
+$('confirmBtn').addEventListener('click',()=>{
+  if(sel<0)return;const p=G.players[sel];p.lives--;
+  if(p.lives<=0){p.out=true;G.outOrder.push(sel)}
+  sLose();
+  $('resE').textContent=p.out?'😵':'💔';
+  $('resT').textContent=p.n;
+  $('resM').textContent=p.out?'queda eliminado del juego':'pierde una vida · le queda 1';
+  const a=alive();
+  $('stand').innerHTML=G.players.map(x=>`<div class="${x.out?'out':''}"><span>${esc(x.n)}</span><span>${x.out?'fuera':hearts(x)||'en juego'}</span></div>`).join('');
+  $('nextBtn').textContent=a.length<=1?'Ver al ganador 🏆':'Siguiente ronda ➜';
+  $('resCfg').style.display=a.length<=1?'none':'';
+  show('result');
+});
+$('nextBtn').addEventListener('click',()=>{alive().length<=1?showFinal():nextRound()});
+
+function showFinal(){
+  const w=alive()[0], o=G.outOrder, n2=G.players[o[o.length-1]], n3=G.players[o[o.length-2]];
+  $('fName').textContent=w?w.n:'';
+  $('podium').innerHTML=(n2?`<div class="p2"><span>🥈</span>${esc(n2.n)}</div>`:'')+`<div class="p1"><span>🥇</span>${esc(w.n)}</div>`+(n3?`<div class="p3"><span>🥉</span>${esc(n3.n)}</div>`:'');
+  show('final'); sWin();
+  const box=$('parts'),cols=['#ffd60a','#ff5a1f','#ff2e63','#7ae582','#59c3ff','#fff'];
+  for(let i=0;i<90;i++){const c=document.createElement('div');c.className='cf';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${rnd(cols)};--x:${Math.random()*120-60}px;--r:${Math.random()*900}deg;--d:${2.2+Math.random()*2}s;animation-delay:${Math.random()*1.2}s`;
+    box.appendChild(c);setTimeout(()=>c.remove(),5000)}
+}
+$('againBtn').addEventListener('click',()=>{ensureAudio();startGame()});
+$('menuBtn').addEventListener('click',()=>{exitMid();show('setup')});
+function openMid(from){S.mid=true;G.from=from;G.running=false;wakeOff();$('setup').classList.add('mid');$('startBtn').textContent='Continuar el juego ➜';$('gerr').textContent='';renderOpts();renderCats();show('setup')}
+function exitMid(){S.mid=false;$('setup').classList.remove('mid');$('startBtn').textContent='¡A jugar! 🔥'}
+$('rCfg').addEventListener('click',()=>openMid('ready'));
+$('resCfg').addEventListener('click',()=>openMid('result'));
+$('pCfg').addEventListener('click',()=>{pause();$('pauseDlg').classList.remove('on');openMid('pause')});
+$('endBtn').addEventListener('click',()=>{exitMid();G=null;show('setup')});
+
+$('pauseBtn').addEventListener('click',()=>{pause();$('pauseDlg').classList.add('on')});
+$('resumeBtn').addEventListener('click',()=>{$('pauseDlg').classList.remove('on');ensureAudio();if(G&&$('play').classList.contains('on')){cooldown(500);resume()}});
+$('restartBtn').addEventListener('click',()=>{$('pauseDlg').classList.remove('on');wakeOff();show('ready')});
+$('quitBtn').addEventListener('click',()=>{$('pauseDlg').classList.remove('on');wakeOff();if(G)G.running=false;exitMid();show('setup')});
+
+/* ---------- EDITOR ---------- */
+const LVN = {0:'Todos',1:'Fácil',2:'Normal',3:'Difícil'}, LVL={0:'·',1:'F',2:'N',3:'D'};
+let ecat = null, editing = null;
+function qForm(it,isNew){
+  return `<textarea data-f="t" maxlength="120" placeholder="Escribe la pregunta">${isNew?'':esc(it.t)}</textarea>
+  <div class="row2"><select data-f="lv">${[1,2,3,0].map(v=>`<option value="${v}"${(isNew?1:it.lv)==v?' selected':''}>${LVN[v]}</option>`).join('')}</select>
+  <label><input type="checkbox" data-f="l"${isNew||it.l?' checked':''}> Puede llevar letra</label></div>
+  <div class="row2"><button class="sv" data-a="${isNew?'add':'save'}">${isNew?'Agregar':'Guardar'}</button>${isNew?'':'<button class="ghost" data-a="cancel">Cancelar</button>'}</div>`;
+}
+function readForm(box){const t=box.querySelector('[data-f=t]').value.trim().replace(/\s+/g,' ');return{t,lv:+box.querySelector('[data-f=lv]').value,l:box.querySelector('[data-f=l]').checked}}
+function renderEdit(){
+  const cats=allCats(); if(!cats.some(c=>c.id===ecat)) ecat=cats[0].id;
+  $('ecat').innerHTML=cats.map(c=>`<option value="${c.id}"${c.id===ecat?' selected':''}>${c.ic} ${esc(c.n)}</option>`).join('');
+  const c=cats.find(x=>x.id===ecat), items=itemsOf(c), off=items.filter(i=>i.h).length;
+  $('estat').textContent=`${items.length-off} activas`+(off?` · ${off} oculta${off>1?'s':''}`:'')+' · toca 👁 para ocultar, ✏️ para editar';
+  $('addQ').innerHTML=qForm(null,true);
+  $('elist').innerHTML=items.map(it=>editing===it.key
+    ?`<div class="qrow" data-k="${esc(it.key)}"><div class="qform">${qForm(it,false)}</div></div>`
+    :`<div class="qrow${it.h?' off':''}" data-k="${esc(it.key)}"><span class="lv lv${it.lv}" title="${LVN[it.lv]}">${LVL[it.lv]}</span>
+      <div class="qt">${esc(it.t)}<small>${[it.l?'🔤 puede llevar letra':'sin letra',it.added?'agregada por ti':'',it.changed?'editada':''].filter(Boolean).join(' · ')}</small></div>
+      <div class="qb"><button data-a="edit" aria-label="Editar">✏️</button>${it.added?'<button data-a="del" aria-label="Borrar">🗑️</button>':`<button data-a="hide" aria-label="${it.h?'Mostrar':'Ocultar'}">${it.h?'🙈':'👁'}</button>`}</div></div>`).join('');
+}
+$('editOpen').addEventListener('click',()=>{ecat=ecat||(S.cfg.cats[0]||CATS[0].id);editing=null;renderEdit();show('edit')});
+$('editDone').addEventListener('click',()=>{editing=null;renderCats();show('setup')});
+$('ecat').addEventListener('change',e=>{ecat=e.target.value;editing=null;renderEdit();window.scrollTo(0,0)});
+$('edit').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  const a=b.dataset.a, e2=edOf(ecat);
+  if(a==='add'){const f=readForm($('addQ'));if(!f.t)return;e2.added.push({id:'a'+Date.now(),...f});saveEdits();renderEdit();return}
+  const row=b.closest('.qrow'), key=row.dataset.k;
+  if(a==='edit'){editing=key;renderEdit();return}
+  if(a==='cancel'){editing=null;renderEdit();return}
+  if(a==='hide'){const i=e2.hidden.indexOf(key);i<0?e2.hidden.push(key):e2.hidden.splice(i,1);saveEdits();renderEdit();return}
+  if(a==='del'){e2.added=e2.added.filter(x=>x.id!==key);saveEdits();renderEdit();return}
+  if(a==='save'){const f=readForm(row);if(!f.t)return;
+    const ad=e2.added.find(x=>x.id===key);
+    if(ad)Object.assign(ad,f);
+    else{const orig=allCats().find(c=>c.id===ecat).items.find(i=>i.t===key);
+      if(orig&&orig.t===f.t&&orig.lv===f.lv&&orig.l===f.l)delete e2.mod[key];else e2.mod[key]=f}
+    editing=null;saveEdits();renderEdit()}
+});
+let resetArm=0;
+$('eReset').addEventListener('click',()=>{
+  if(Date.now()-resetArm>3000){resetArm=Date.now();$('eReset').textContent='¿Seguro? Toca otra vez';setTimeout(()=>$('eReset').textContent='↩️ Restaurar categoría',3000);return}
+  delete EDITS[ecat];saveEdits();editing=null;resetArm=0;$('eReset').textContent='↩️ Restaurar categoría';renderEdit();
+});
+function changesText(){
+  const out=['CAMBIOS PAPA CALIENTE'];
+  allCats().forEach(c=>{const e=EDITS[c.id];if(!e)return;const L=[];
+    e.hidden.forEach(t=>L.push('QUITAR: '+t));
+    Object.entries(e.mod).forEach(([o,m])=>L.push(`EDITAR: "${o}" → "${m.t}" (${LVN[m.lv]}${m.l?'':', sin letra'})`));
+    e.added.forEach(a=>L.push(`AGREGAR: ${a.t} (${LVN[a.lv]}${a.l?'':', sin letra'})`));
+    if(L.length)out.push('','['+c.n+']',...L)});
+  return out.length>1?out.join('\n'):'Todavía no has hecho cambios.';
+}
+$('eCopy').addEventListener('click',()=>{$('copyTxt').value=changesText();$('copyGo').textContent='Copiar';$('copyDlg').classList.add('on')});
+$('copyGo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('copyTxt').value);$('copyGo').textContent='¡Copiado!'}catch(e){$('copyTxt').select();$('copyGo').textContent='Selecciona el texto y cópialo'}});
+$('copyClose').addEventListener('click',()=>$('copyDlg').classList.remove('on'));
+
+/* ---------- ARRANQUE ---------- */
+function start(d){
+  if(d&&Array.isArray(d.names))S.names=d.names.slice(0,20);
+  renderPlayers();renderOpts();renderCats();
+}
+window.claude?.hot?.snapshot?.(()=>({names:S.names}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if('serviceWorker' in navigator && location.protocol==='https:' && !window.claude){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
