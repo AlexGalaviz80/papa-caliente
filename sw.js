@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que funcione sin internet.
 // Al subir una versión nueva a GitHub, cambia el número de VERSION.
-const VERSION = 'papa-caliente-v3';
+const VERSION = 'papa-caliente-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

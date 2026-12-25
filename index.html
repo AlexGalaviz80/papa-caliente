@@ -146,16 +146,20 @@ details pre{background:var(--bg);border-radius:12px;padding:12px;white-space:pre
     <div class="imp">
       <button class="ghost" id="editOpen" type="button">📝 Ver y editar preguntas</button>
       <label for="file">📥 Importar preguntas</label>
+      <button class="ghost" id="expOpen" type="button">📤 Exportar preguntas</button>
       <input type="file" id="file" accept=".txt,.csv,text/plain">
     </div>
     <p class="hint" id="impmsg"></p>
     <details>
       <summary>¿Cómo debe ser el archivo?</summary>
-      <p>Un archivo de texto (.txt). Cada línea que empieza con <b>#</b> es el nombre de una categoría; las líneas de abajo son sus preguntas. Si una pregunta no debe llevar letra, ponle <b>!</b> al inicio.</p>
+      <p>Un archivo de texto (.txt). Cada línea que empieza con <b>#</b> es el nombre de una categoría; las líneas de abajo son sus preguntas.</p>
+      <p><b>(F)</b> fácil, <b>(N)</b> normal, <b>(D)</b> difícil al inicio marcan la dificultad. Sin marca, la pregunta sale en todas. <b>!</b> al inicio = nunca lleva letra.</p>
+      <p>Para cambiar una categoría que ya viene en la app, usa el mismo nombre (por ejemplo <b># Animales</b>) y elige "Reemplazar" al importar.</p>
       <pre id="tpl"># Mi iglesia
-Un canto que cantamos los domingos
-Algo que hay en el templo
-!Un hermano de la congregación
+(F) Un canto que cantamos los domingos
+(N) Algo que hay en el templo
+(D) Un himno antiguo
+!(F) Un hermano de la congregación
 
 # Mi trabajo
 Algo que hay en el almacén
@@ -387,6 +391,40 @@ body.playing{overflow:hidden}
     <textarea id="copyTxt" readonly></textarea>
     <button class="big" id="copyGo">Copiar</button>
     <button class="ghost" id="copyClose">Cerrar</button>
+  </div>
+</div>
+
+<!-- ============ IMPORTAR / EXPORTAR ============ -->
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,3,16,.85);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.dlg.on{display:flex}
+.dlg>div{background:var(--bg2);border-radius:24px;padding:20px;width:100%;max-width:520px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.dlg h2{font-size:24px;font-weight:800}
+.dlg select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;min-height:48px;padding:0 12px}
+.dlg textarea{font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:200px;width:100%}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap}.dlg .row>*{flex:1}
+.mode{text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg)}
+.mode b{display:block;font-size:18px}.mode span{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.mode:hover,.mode:focus-visible{border-color:var(--fire)}
+</style>
+<div class="dlg" id="impDlg" role="dialog" aria-modal="true" aria-label="Importar preguntas">
+  <div>
+    <h2>📥 Importar</h2>
+    <p class="hint" id="impSum" style="margin:0"></p>
+    <button class="mode" data-m="add"><b>➕ Agregar</b><span>Suma las preguntas. Si una categoría ya existe con ese nombre, se agregan a ella.</span></button>
+    <button class="mode" data-m="replace"><b>🔁 Reemplazar</b><span>Las categorías con el mismo nombre quedan solo con las preguntas del archivo. Las demás no cambian.</span></button>
+    <button class="mode" data-m="only"><b>🎯 Usar solo este archivo</b><span>Reemplaza como la anterior y además deja marcadas únicamente las categorías del archivo.</span></button>
+    <button class="ghost" id="impCancel">Cancelar</button>
+  </div>
+</div>
+<div class="dlg" id="expDlg" role="dialog" aria-modal="true" aria-label="Exportar preguntas">
+  <div>
+    <h2>📤 Exportar</h2>
+    <select id="expCat" aria-label="Qué exportar"></select>
+    <textarea id="expTxt" readonly></textarea>
+    <div class="row"><button class="big" id="expCopy" style="font-size:20px;min-height:54px">Copiar</button><button class="big" id="expDl" style="font-size:20px;min-height:54px">Descargar .txt</button></div>
+    <p class="hint" style="margin:0">Incluye tus cambios y deja fuera las preguntas ocultas. Edita el archivo y vuelve a importarlo con "Reemplazar". En la vista previa de Claude la descarga no funciona; usa Copiar.</p>
+    <button class="ghost" id="expClose">Cerrar</button>
   </div>
 </div>
 
@@ -1300,27 +1338,80 @@ $('setup').addEventListener('click',e=>{
 });
 ['letras','cartas'].forEach(id=>$(id).addEventListener('change',e=>{S.cfg[id]=e.target.checked;saveCfg()}));
 
-$('file').addEventListener('change',async e=>{
-  const f = e.target.files[0]; if(!f) return;
-  const txt = await f.text(); let cur=null, n=0; const touched=new Set();
+/* ---------- IMPORTAR ---------- */
+const LVTAG={F:1,N:2,D:3,1:1,2:2,3:3}, TAGLV={1:'(F) ',2:'(N) ',3:'(D) ',0:''};
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
+function parseFile(txt){
+  const cats=[]; let cur=null;
   txt.split(/\r?\n/).forEach(line=>{
-    let t = line.trim().replace(/^"|"$/g,'').replace(/[;,]+$/,'').trim();
+    let t=line.trim().replace(/^"|"$/g,'').replace(/[;,]+$/,'').trim();
     if(!t) return;
-    if(t.startsWith('#')){
-      const name = t.slice(1).trim()||'Mis preguntas';
-      cur = custom.find(c=>c.n.toLowerCase()===name.toLowerCase());
-      if(!cur){cur={id:'c'+Date.now()+Math.floor(Math.random()*1e4),ic:'🗂️',n:name,custom:true,items:[]};custom.push(cur)}
-      touched.add(cur.id); return;
+    if(t.startsWith('#')){cur={n:t.slice(1).trim()||'Mis preguntas',items:[]};cats.push(cur);return}
+    let nl=false,lv=0,m;
+    for(let k=0;k<3;k++){
+      if(t.startsWith('!')){nl=true;t=t.slice(1).trim()}
+      if(m=t.match(/^\(\s*([FND123])\s*\)\s*/i)){lv=LVTAG[m[1].toUpperCase()];t=t.slice(m[0].length).trim()}
     }
-    if(!cur){cur=custom.find(c=>c.n==='Mis preguntas');if(!cur){cur={id:'c'+Date.now(),ic:'🗂️',n:'Mis preguntas',custom:true,items:[]};custom.push(cur)}touched.add(cur.id)}
-    const nl = t.startsWith('!'); const text = nl?t.slice(1).trim():t;
-    if(text && !cur.items.some(i=>i.t===text)){cur.items.push({lv:0,l:!nl,t:text});n++}
+    if(!t) return;
+    if(!cur){cur={n:'Mis preguntas',items:[]};cats.push(cur)}
+    if(!cur.items.some(i=>i.t===t))cur.items.push({lv,l:!nl,t});
   });
-  touched.forEach(id=>{if(!S.cfg.cats.includes(id))S.cfg.cats.push(id)});
-  store.set('papa.custom',custom); saveCfg(); renderCats();
-  $('impmsg').textContent = n?`Listo: se agregaron ${n} preguntas en ${touched.size} categoría(s).`:'No encontré preguntas nuevas en ese archivo.';
-  e.target.value='';
+  return cats.filter(c=>c.items.length);
+}
+let pending=null;
+$('file').addEventListener('change',async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  pending=parseFile(await f.text());
+  if(!pending.length){$('impmsg').textContent='No encontré preguntas en ese archivo.';return}
+  const n=pending.reduce((a,c)=>a+c.items.length,0);
+  $('impSum').textContent=`El archivo trae ${n} preguntas en ${pending.length} categoría(s): ${pending.map(c=>c.n).join(', ')}.`;
+  $('impDlg').classList.add('on');
 });
+$('impCancel').addEventListener('click',()=>{pending=null;$('impDlg').classList.remove('on')});
+$('impDlg').addEventListener('click',e=>{
+  const b=e.target.closest('.mode'); if(!b||!pending) return;
+  const mode=b.dataset.m, ids=[]; let n=0;
+  pending.forEach(pc=>{
+    let c=allCats().find(x=>norm(x.n)===norm(pc.n));
+    if(!c){c={id:'c'+Date.now()+Math.floor(Math.random()*1e5),ic:'🗂️',n:pc.n,custom:true,items:[]};custom.push(c)}
+    if(mode==='add'){
+      const have=new Set(itemsOf(c).map(i=>i.t));
+      pc.items.forEach(it=>{if(have.has(it.t))return;have.add(it.t);n++;
+        if(c.custom)c.items.push(it);else edOf(c.id).added.push({id:'a'+Date.now()+Math.floor(Math.random()*1e5),...it})});
+    }else{
+      if(c.custom){c.items=pc.items.slice();delete EDITS[c.id]}
+      else{const inFile=new Map(pc.items.map(it=>[it.t,it])),e3={hidden:[],mod:{},added:[]};
+        c.items.forEach(o=>{const f=inFile.get(o.t);if(!f)e3.hidden.push(o.t);else{if(f.lv!==o.lv||f.l!==o.l)e3.mod[o.t]={t:o.t,lv:f.lv,l:f.l};inFile.delete(o.t)}});
+        [...inFile.values()].forEach((it,i)=>e3.added.push({id:'a'+Date.now()+'_'+i,...it}));EDITS[c.id]=e3}
+      n+=pc.items.length;
+    }
+    ids.push(c.id);
+  });
+  if(mode==='only')S.cfg.cats=ids.slice(); else ids.forEach(id=>{if(!S.cfg.cats.includes(id))S.cfg.cats.push(id)});
+  store.set('papa.custom',custom); saveEdits(); saveCfg(); renderCats();
+  $('impmsg').textContent=`Listo: ${n} preguntas ${mode==='add'?'agregadas':'cargadas'} en ${ids.length} categoría(s).`+(mode==='add'?'':' Puedes regresar una categoría original con "Restaurar" en el editor.');
+  pending=null; $('impDlg').classList.remove('on');
+});
+
+/* ---------- EXPORTAR ---------- */
+function exportText(id){
+  const cats=id==='all'?allCats():allCats().filter(c=>c.id===id);
+  return cats.map(c=>'# '+c.n+'\n'+itemsOf(c).filter(i=>!i.h).map(i=>(i.l?'':'!')+TAGLV[i.lv]+i.t).join('\n')).join('\n\n')+'\n';
+}
+function fillExport(){$('expTxt').value=exportText($('expCat').value)}
+$('expOpen').addEventListener('click',()=>{
+  $('expCat').innerHTML='<option value="all">Todas las categorías</option>'+allCats().map(c=>`<option value="${c.id}">${c.ic} ${esc(c.n)}</option>`).join('');
+  fillExport();$('expCopy').textContent='Copiar';$('expDlg').classList.add('on');
+});
+$('expCat').addEventListener('change',fillExport);
+$('expCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('expTxt').value);$('expCopy').textContent='¡Copiado!'}catch(e){$('expTxt').select();$('expCopy').textContent='Selecciona y copia'}});
+$('expDl').addEventListener('click',()=>{try{
+  const id=$('expCat').value, c=allCats().find(x=>x.id===id);
+  const name='papa-caliente-'+(c?norm(c.n).replace(/ /g,'-'):'todas')+'.txt';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('expTxt').value],{type:'text/plain;charset=utf-8'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}catch(e){}});
+$('expClose').addEventListener('click',()=>$('expDlg').classList.remove('on'));
 $('copyTpl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('tpl').textContent);$('copyTpl').textContent='¡Copiado!'}catch(e){$('copyTpl').textContent='Selecciona el texto y cópialo'}});
 
 /* ---------- EDICIONES (se guardan en este celular) ---------- */
